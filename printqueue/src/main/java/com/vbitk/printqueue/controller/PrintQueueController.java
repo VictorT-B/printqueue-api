@@ -5,6 +5,8 @@ import com.vbitk.printqueue.service.PrintQueueService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/jobs")
 public class PrintQueueController {
@@ -33,5 +35,10 @@ public class PrintQueueController {
         public List<PrintJob> getPendingQueue(){
             return service.getPendingJobs();
         }
+    // PATCH /jobs/{id}/start -> Tenta iniciar a impressão
+    @PatchMapping("/{id}/start")
+    public PrintJob startJob(@PathVariable UUID id) {
+        return service.startPrinting(id);
+    }
 }
 
