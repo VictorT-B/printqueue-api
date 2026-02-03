@@ -1,0 +1,37 @@
+package com.vbitk.printqueue.controller;
+
+import com.vbitk.printqueue.model.PrintJob;
+import com.vbitk.printqueue.service.PrintQueueService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+@RestController
+@RequestMapping("/jobs")
+public class PrintQueueController {
+
+    private final PrintQueueService service;
+
+    public PrintQueueController(PrintQueueService service) {
+        this.service = service;
+    }
+
+    @PostMapping
+    public PrintJob createjob(@RequestBody PrintJob JobData){
+        PrintJob newJob = new PrintJob(
+                JobData.getFileName(),
+                JobData.getFilamentType(),
+                JobData.getEstimatedTimeInMinutes()
+        );
+        return service.addJob(newJob);
+    }
+    @GetMapping
+    public List<PrintJob> getAllJobs(){
+        return service.getAllJobs();
+    }
+
+    @GetMapping("/queue")
+        public List<PrintJob> getPendingQueue(){
+            return service.getPendingJobs();
+        }
+}
+
