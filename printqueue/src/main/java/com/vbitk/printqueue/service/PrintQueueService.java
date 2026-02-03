@@ -2,55 +2,53 @@ package com.vbitk.printqueue.service;
 
 import com.vbitk.printqueue.model.PrintJob;
 import com.vbitk.printqueue.model.PrintStatus;
+import com.vbitk.printqueue.repository.PrintJobRepository; // Import novo
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Service // Avisa ao Spring: "Eu cuido da regra de negócio, pode me injetar em outros lugares"
+@Service
 public class PrintQueueService {
 
-    // Simulando um banco de dados em memória
-    private final List<PrintJob> queue = new ArrayList<>();
+    private final PrintJobRepository repository; // Sai a List, entra o Repository
+
+    public PrintQueueService(PrintJobRepository repository) {
+        this.repository = repository;
+    }
 
     public PrintJob addJob(PrintJob job) {
-        queue.add(job);
-        return job;
+        return repository.save(job); // Salva no banco de verdade!
     }
 
     public List<PrintJob> getAllJobs() {
-        return queue;
+        return repository.findAll(); // SELECT * FROM print_job
     }
 
-    // Filtra apenas os pendentes (Stream API do Java é muito usada aqui)
     public List<PrintJob> getPendingJobs() {
-        return queue.stream()
+        // Busca tudo e filtra (poderia ser feito via SQL, mas assim funciona bem agora)
+        return repository.findAll().stream()
                 .filter(job -> job.getStatus() == PrintStatus.PENDENTE)
                 .collect(Collectors.toList());
     }
 
-
     public PrintJob startPrinting(UUID id) {
-
-        boolean isPrinterBusy = queue.stream()
+        // Verifica no banco se alguém está imprimindo
+        boolean isPrinterBusy = repository.findAll().stream()
                 .anyMatch(job -> job.getStatus() == PrintStatus.IMPRIMINDO);
 
         if (isPrinterBusy) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A impressora já está em uso!");
         }
 
-
-        PrintJob jobToStart = queue.stream()
-                .filter(job -> job.getId().equals(id))
-                .findFirst()
+        // Busca pelo ID ou lança erro 404
+        PrintJob jobToStart = repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Trabalho não encontrado"));
 
         jobToStart.setStatus(PrintStatus.IMPRIMINDO);
-        return jobToStart;
+        return repository.save(jobToStart); // Atualiza o status no banco
     }
 }

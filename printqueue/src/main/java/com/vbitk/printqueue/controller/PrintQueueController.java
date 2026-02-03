@@ -2,6 +2,7 @@ package com.vbitk.printqueue.controller;
 
 import com.vbitk.printqueue.model.PrintJob;
 import com.vbitk.printqueue.service.PrintQueueService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +19,7 @@ public class PrintQueueController {
     }
 
     @PostMapping
-    public PrintJob createjob(@RequestBody PrintJob JobData){
+    public PrintJob createjob(@Valid @RequestBody PrintJob JobData){
         PrintJob newJob = new PrintJob(
                 JobData.getFileName(),
                 JobData.getFilamentType(),
